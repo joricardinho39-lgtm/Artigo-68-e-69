@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel RPG: Homem-Aranha vs Mario | Consultoria & Atração</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #080c14;
+            --card-bg: #111827;
+            --primary: #38bdf8;
+            --accent: #818cf8;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --success: #22c55e;
+            --error: #ef4444;
+            --border-color: #374151;
+            --stage-bg: #030712;
+            --bubble-bg: #1f2937;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --primary: #0284c7;
+            --accent: #6366f1;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --success: #16a34a;
+            --error: #dc2626;
+            --border-color: #cbd5e1;
+            --stage-bg: #e2e8f0;
+            --bubble-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            padding: 25px;
+            border: 3px solid var(--border-color);
+        }
+
+        .top-controls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .ctrl-btn {
+            background: var(--border-color);
+            color: var(--text-main);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .ctrl-btn:hover {
+            opacity: 0.8;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        header h1 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.85rem;
+            color: var(--primary);
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .pixel-stage {
+            background: var(--stage-bg);
+            border: 4px solid var(--border-color);
+            border-radius: 8px;
+            height: 190px;
+            position: relative;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 15px 30px;
+            overflow: hidden;
+            background-image: radial-gradient(circle, var(--border-color) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .pixel-char {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .avatar-img {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 4px;
+            image-rendering: pixelated;
+            border: 2px solid var(--border-color);
+            background: #fff;
+            margin-bottom: 6px;
+        }
+
+        .avatar-img.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+            transform: scale(1.1);
+        }
+
+        .char-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.5rem;
+            color: var(--text-muted);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 3px 6px;
+            border-radius: 4px;
+        }
+
+        .speech-bubble {
+            background: var(--bubble-bg);
+            border: 2px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-main);
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            right: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 40px;
+            border-width: 8px 8px 0;
+            border-style: solid;
+            border-color: var(--bubble-bg) transparent;
+            display: block;
+            width: 0;
+        }
+
+        .progress-indicator {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.55rem;
+            color: var(--accent);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .options-box {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .pixel-btn {
+            background: var(--bubble-bg);
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 6px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .pixel-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .pixel-btn.correct {
+            background: rgba(34, 197, 94, 0.15);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .pixel-btn.incorrect {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: var(--error);
+            color: var(--error);
+        }
+
+        .feedback-msg {
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .feedback-msg.success {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            display: block;
+        }
+
+        .feedback-msg.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            display: block;
+        }
+
+        .next-stage-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.6rem;
+            background: var(--primary);
+            color: #080c14;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            float: right;
+            display: none;
+        }
+
+        .game-over-screen {
+            text-align: center;
+            display: none;
+            padding: 20px;
+        }
+
+        .game-over-screen h2 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.95rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .game-over-screen p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .restart-game-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.6rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="top-controls">
+            <button class="ctrl-btn" id="lang-toggle-btn" onclick="toggleLanguage()">🌐 EN</button>
+            <button class="ctrl-btn" id="theme-toggle-btn" onclick="toggleTheme()">☀️ Claro</button>
+        </div>
+
+        <header>
+            <h1 id="main-title">PIXEL RPG: CONSULTORIA & ATRAÇÃO</h1>
+            <p id="main-subtitle">Desafios baseados na resenha dos Artigos</p>
+        </header>
+
+        <div id="game-container">
+            <div class="progress-indicator">
+                <span id="stage-counter">CENA 01 / 15</span>
+                <span id="score-counter">XP: 0</span>
+            </div>
+
+            <div class="pixel-stage">
+                <div class="speech-bubble" id="speech-bubble">
+                    Carregando diálogo...
+                </div>
+                <div class="pixel-char">
+                    <img src="https://i.pinimg.com/236x/3d/5e/6b/3d5e6b5bb0d4a48d8ebb7f981661c4b0.jpg" alt="Homem-Aranha" class="avatar-img active" id="avatar-spidey">
+                    <div class="char-label" id="label-spidey">Homem-Aranha</div>
+                </div>
+                <div class="pixel-char">
+                    <img src="https://i.pinimg.com/236x/43/73/dd/4373dd044b031044567aa9a1d0860e6b.jpg" alt="Mario" class="avatar-img" id="avatar-mario">
+                    <div class="char-label" id="label-mario">Mario</div>
+                </div>
+            </div>
+
+            <div class="options-box" id="options-box"></div>
+
+            <div id="feedback-msg" class="feedback-msg"></div>
+
+            <button id="next-btn" class="next-stage-btn" onclick="nextStage()">PRÓXIMA CENA >></button>
+            <div style="clear: both;"></div>
+        </div>
+
+        <div id="game-over-screen" class="game-over-screen">
+            <h2 id="final-title">MISSÃO CONCLUÍDA!</h2>
+            <p id="final-summary-text"></p>
+            <button class="restart-game-btn" onclick="restartGame()">JOGAR NOVAMENTE</button>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'pt';
+        let currentTheme = 'dark';
+
+        const stagesData = [
+            {
+                speaker: 'spidey',
+                pt: {
+                    text: "E aí Mario! Estou querendo vender meu lançador de teias correndo para todo mundo sem filtros. O que você acha?",
+                    options: [
+                        "Vender imediatamente em massa para faturar rápido.",
+                        "Fazer um diagnóstico investigativo para entender o problema real do cliente."
+                    ],
+                    correct: 1,
+                    explanation: "Exato! Vender sem diagnóstico gera propostas genéricas e perda de credibilidade."
+                },
+                en: {
+                    text: "Hey Mario! I want to sell my web-shooter right away to everyone without any filter. What do you think?",
+                    options: [
+                        "Sell immediately in bulk for quick cash.",
+                        "Do an investigative diagnostic to understand the real client problem."
+                    ],
+                    correct: 1,
+                    explanation: "Exact! Selling without diagnostics leads to generic proposals and loss of credibility."
+                }
+            },
+            {
+                speaker: 'mario',
+                pt: {
+                    text: "Mamma mia, Aranha! Antes de vender, precisamos analisar a situação atual e os gargalos do cliente. Por onde começamos?",
+                    options: [
+                        "Mapeando os processos e problemas atuais do fluxo.",
+                        "Ignorando os problemas operacionais e focando no design."
+                    ],
+                    correct: 0,
+                    explanation: "Perfeito! Mapear a situação atual é a essência do levantamento de necessidades."
+                },
+                en: {
+                    text: "Mamma mia, Spider! Before selling, we must analyze the current situation and bottlenecks. Where do we start?",
+                    options: [
+                        "Mapping current processes and flow problems.",
+                        "Ignoring operational issues and focusing on visual design."
+                    ],
+                    correct: 0,
+                    explanation: "Perfect! Mapping the current situation is the essence of needs assessment."
+                }
+            },
+            {
+                speaker: 'spidey',
+                pt: {
+                    text: "Um cliente disse que quer trocar de cogumelo do poder urgentemente só porque achou a cor atual feia. O que faço?",
+                    options: [
+                        "Vender um cogumelo novo na mesma hora para atender ao desejo superficial.",
+                        "Investigar a verdadeira necessidade por trás do problema real."
+                    ],
+                    correct: 1,
+                    explanation: "Correto! O artigo diferencia desejo superficial da necessidade real que gera impacto."
+                },
+                en: {
+                    text: "A client said they want to swap their power mushroom urgently just because the color looks ugly. What do I do?",
+                    options: [
+                        "Sell a new mushroom right away to satisfy their superficial desire.",
+                        "Investigate the true need behind the real problem."
+                    ],
+                    correct: 1,
+                    explanation: "Correct! The article differentiates superficial desires from real needs with business impact."
+                }
+            },
+            {
+                speaker: 'mario',
+                pt: {
+                    text: "Como nós extraímos dados vitais e profundos do cliente durante a nossa reunião de consultoria?",
+                    options: [
+                        "Ficando em silêncio sem fazer perguntas para não incomodar.",
+                        "Praticando a escuta ativa, interpretando e fazendo boas perguntas."
+                    ],
+                    correct: 1,
+                    explanation: "Isso aí! A escuta ativa revela dados cruciais que nem o próprio cliente enxergava."
+                },
+                en: {
+                    text: "How do we extract vital and deep data from the client during our consulting meeting?",
+                    options: [
+                        "Remaining completely silent to avoid bothering them.",
+                        "Practicing active listening, interpreting, and asking great questions."
+                    ],
+                    correct: 1,
+                    explanation: "That's it! Active listening reveals crucial data the client didn't even notice."
+                }
+            },
+            {
+                speaker: 'spidey',
+                pt: {
+                    text: "Se operarmos assim, qual será a nossa verdadeira posição de mercado frente aos concorrentes?",
+                    options: [
+                        "Deixar de ser um vendedor comum e nos tornarmos consultores de soluções reais.",
+                        "Competir estritamente abaixando o preço dos produtos."
+                    ],
+                    correct: 0,
+                    explanation: "Exato! Deixamos de competir por preço e passamos a entregar valor consultivo."
+                },
+                en: {
+                    text: "If we operate this way, what will be our true market position against competitors?",
+                    options: [
+                        "Stop being ordinary salespeople and become real solution consultants.",
+                        "Compete strictly by lowering product prices."
+                    ],
+                    correct: 0,
+                    explanation: "Exact! We stop competing on price and start delivering consultative value."
+                }
+            },
+            {
+                speaker: 'mario',
+                pt: {
+                    text: "Entendido o diagnóstico, como atraímos as pessoas certas para o nosso site?",
+                    options: [
+                        "Com marketing de atração e conteúdo de valor relevante.",
+                        "Com publicidade agressiva em massa interrompendo o público."
+                    ],
+                    correct: 0,
+                    explanation: "Perfeito! A atração magnética foca em fornecer informações úteis para resolver problemas."
+                },
+                en: {
+                    text: "Understood the diagnostic, how do we attract the right people to our site?",
+                    options: [
+                        "Through inbound marketing and relevant value content.",
+                        "With aggressive mass advertising interrupting the audience."
+                    ],
+                    correct: 0,
+                    explanation: "Perfect! Magnetic attraction focuses on providing useful info to solve problems."
+                }
+            },
+            {
+                speaker: 'spidey',
+                pt: {
+                    text: "Para criar esse conteúdo magnético de alta conversão, quem devemos estudar detalhadamente primeiro?",
+                    options: [
+                        "A persona ideal, entendendo suas dores e necessidades específicas.",
+                        "Qualquer pessoa aleatória que navegue pela internet."
+                    ],
+                    correct: 0,
+                    explanation: "Correto! Focar na persona evita tráfego desqualificado e atrai quem realmente importa."
+                },
+                en: {
+                    text: "To create this high-conversion magnetic content, who should we study in detail first?",
+                    options: [
+                        "The ideal persona, understanding their specific pain points and needs.",
+                        "Any random person browsing the internet."
+                    ],
+                    correct: 0,
+                    explanation: "Correct! Focusing on the persona avoids unqualified traffic and attracts the right audience."
+                }
+            },
+            {
+                speaker: 'mario',
+                pt: {
+                    text: "Devemos esconder as limitações e os riscos de uma solução para convencer o cliente mais depressa?",
+                    options: [
+                        "Sim, ocultar defeitos para garantir o fechamento imediato.",
+                        "Não, ser transparente sobre riscos gera autoridade e confiança genuína."
+                    ],
+                    correct: 1,
+                    explanation: "Isso aí! A transparência e a profundidade técnica geram autoridade de longo prazo."
+                },
+                en: {
+                    text: "Should we hide the limitations and risks of a solution to convince the client faster?",
+                    options: [
+                        "Yes, hide flaws to guarantee an immediate deal.",
+                        "No, being transparent about risks builds genuine authority and trust."
+                    ],
+                    correct: 1,
+                    explanation: "That's it! Transparency and technical depth build long-term authority."
+                }
+            },
+            {
+                speaker: 'spidey',
+                pt: {
+                    text: "Como adaptamos toda essa teoria dos artigos para o seu projeto prático do pronto-socorro?",
+                    options: [
+                        "Dividindo o fluxo em etapas e mapeando dificuldades antes da solução.",
+                        "Criando um sistema aleatório sem entender a dinâmica hospitalar."
+                    ],
+                    correct: 0,
+                    explanation: "Exato! Mapeamos o fluxo do pronto-socorro por etapas para entender os gargalos reais antes de codificar."
+                },
+                en: {
+                    text: "How do we adapt all this article theory into your practical emergency room project?",
+                    options: [
+                        "Dividing the flow into steps and mapping difficulties before solution design.",
+                        "Creating a random system without understanding hospital dynamics."
+                    ],
+                    correct: 0,
+                    explanation: "Exact! We mapped the ER flow step-by-step to understand real bottlenecks before coding."
+                }
+            },
+            {
+                speaker: 'mario',
+                pt: {
+                    text: "Na etapa de triagem do pronto-socorro, qual era o maior problema investigado no projeto?",
+                    options: [
+                        "A falta de cores bonitas na interface do sistema.",
+                        "A demora na identificação de urgências e a desorganização do fluxo de pacientes."
+                    ],
+                    correct: 1,
+                    explanation: "Perfeito! O foco foi resolver o problema crítico de impacto no atendimento de saúde."
+                },
+                en: {
+                    text: "In the emergency room triage stage, what was the major problem investigated in the project?",
+                    options: [
+                        "The lack of pretty colors in the system interface.",
+                        "Delays in identifying emergencies and disorganization in patient flow."
+                    ],
+                    correct: 1,
+                    explanation: "Perfect! The focus was solving the critical impact problem in health care delivery."
+                }
+            },
+            {
+                speaker: 'spidey',
+                pt: {
+                    text: "De que maneira a atração magnética por conteúdo ajuda projetos de software na área da saúde?",
+                    options: [
+                        "Explicando como resolver gargalos comuns e atraindo gestores interessados em eficiência.",
+                        "Fazendo spams comerciais de venda direta em redes sociais."
+                    ],
+                    correct: 0,
+                    explanation: "Correto! Conteúdo educativo atrai gestores de hospitais que buscam resolver problemas reais."
+                },
+                en: {
+                    text: "How does magnetic content attraction help software projects in healthcare?",
+                    options: [
+                        "By explaining how to solve common bottlenecks and attracting efficiency-driven managers.",
+                        "By doing direct sales commercial spam on social media."
+                    ],
+                    correct: 0,
+                    explanation: "Correct! Educational content attracts hospital managers looking to solve real problems."
+                }
+            },
+            {
+                speaker: 'mario',
+                pt: {
+                    text: "O que acontece se uma empresa pula a fase de levantamento de necessidades e tenta empurrar uma solução pronta?",
+                    options: [
+                        "O cliente rejeita a proposta por não se ver representado no problema resolvido.",
+                        "O contrato é fechado em segundos sem qualquer objeção."
+                    ],
+                    correct: 0,
+                    explanation: "Exato! Soluções sem diagnóstico parecem genéricas e falham em atender a dor real."
+                },
+                en: {
+                    text: "What happens if a company skips the needs assessment phase and pushes a ready-made solution?",
+                    options: [
+                        "The client rejects the proposal because they don't see their real pain solved.",
+                        "The contract closes in seconds without any objections."
+                    ],
+                    correct: 0,
+                    explanation: "Exact! Solutions without diagnostics feel generic and fail to address the real pain."
+                }
+            },
+            {
+                speaker: 'spidey',
+                pt: {
+                    text: "Qual é o papel da profundidade técnica para construir autoridade?",
+                    options: [
+                        "Escrever textos rasos apenas para ocupar espaço digital.",
+                        "Demonstrar domínio real do assunto, tirando dúvidas profundas da persona na jornada de compra."
+                    ],
+                    correct: 1,
+                    explanation: "Perfeito! A profundidade técnica gera confiança duradoura no mercado."
+                },
+                en: {
+                    text: "What is the role of technical depth to build authority?",
+                    options: [
+                        "Writing shallow texts just to occupy digital space.",
+                        "Demonstrating real mastery of the subject, answering deep persona questions along the buying journey."
+                    ],
+                    correct: 1,
+                    explanation: "Perfect! Technical depth builds long-lasting trust in the market."
+                }
+            },
+            {
+                speaker: 'mario',
+                pt: {
+                    text: "Como a escuta ativa e o diagnóstico se conectam diretamente com o sucesso do desenvolvimento do software?",
+                    options: [
+                        "Garantindo que o código seja escrito apenas para atender requisitos reais e validar dores do usuário.",
+                        "Deixando o programador criar funcionalidades aleatórias."
+                    ],
+                    correct: 0,
+                    explanation: "Isso aí! O software nasce assertivo porque foi desenhado com base em problemas validados."
+                },
+                en: {
+                    text: "How do active listening and diagnostics directly connect to successful software development?",
+                    options: [
+                        "Ensuring code is written only to meet real requirements and validate user pain points.",
+                        "Letting the programmer build random features."
+                    ],
+                    correct: 0,
+                    explanation: "That's it! The software is assertive because it was designed based on validated problems."
+                }
+            },
+            {
+                speaker: 'spidey',
+                pt: {
+                    text: "Qual é a grande conclusão unificada dos artigos para nossa carreira profissional?",
+                    options: [
+                        "Focar sempre na pergunta 'o que eu posso vender hoje?'",
+                        "Conhecer profundamente a realidade do problema para entregar valor, gerar confiança e construir relações duradouras."
+                    ],
+                    correct: 1,
+                    explanation: "Perfeito! Entender a realidade e entregar valor resolve problemas e consolida parcerias duradouras."
+                },
+                en: {
+                    text: "What is the grand unified conclusion of the articles for our professional career?",
+                    options: [
+                        "Always focus on the question 'what can I sell today?'",
+                        "Deeply understand problem realities to deliver value, build trust, and forge lasting relationships."
+                    ],
+                    correct: 1,
+                    explanation: "Perfect! Understanding reality and delivering value solves problems and builds lasting partnerships."
+                }
+            }
+        ];
+
+        let currentStage = 0;
+        let xp = 0;
+        let answered = false;
+
+        const stageCounter = document.getElementById("stage-counter");
+        const scoreCounter = document.getElementById("score-counter");
+        const speechBubble = document.getElementById("speech-bubble");
+        const optionsBox = document.getElementById("options-box");
+        const feedbackMsg = document.getElementById("feedback-msg");
+        const nextBtn = document.getElementById("next-btn");
+        const gameContainer = document.getElementById("game-container");
+        const gameOverScreen = document.getElementById("game-over-screen");
+        const finalSummaryText = document.getElementById("final-summary-text");
+        const avatarSpidey = document.getElementById("avatar-spidey");
+        const avatarMario = document.getElementById("avatar-mario");
+        const labelSpidey = document.getElementById("label-spidey");
+        const labelMario = document.getElementById("label-mario");
+        const mainTitle = document.getElementById("main-title");
+        const mainSubtitle = document.getElementById("main-subtitle");
+        const finalTitle = document.getElementById("final-title");
+        const langToggleBtn = document.getElementById("lang-toggle-btn");
+        const themeToggleBtn = document.getElementById("theme-toggle-btn");
+
+        function loadStage() {
+            answered = false;
+            feedbackMsg.className = "feedback-msg";
+            feedbackMsg.innerHTML = "";
+            nextBtn.style.display = "none";
+
+            const data = stagesData[currentStage][currentLang];
+            const activeSpeaker = stagesData[currentStage].speaker;
+
+            stageCounter.innerText = currentLang === 'pt' ? `CENA ${String(currentStage + 1).padStart(2, '0')} / 15` : `STAGE ${String(currentStage + 1).padStart(2, '0')} / 15`;
+            scoreCounter.innerText = `XP: ${xp}`;
+            speechBubble.innerText = data.text;
+
+            if (activeSpeaker === 'spidey') {
+                avatarSpidey.classList.add('active');
+                avatarMario.classList.remove('active');
+                labelSpidey.style.color = "var(--primary)";
+                labelMario.style.color = "var(--text-muted)";
+            } else {
+                avatarSpidey.classList.remove('active');
+                avatarMario.classList.add('active');
+                labelSpidey.style.color = "var(--text-muted)";
+                labelMario.style.color = "var(--primary)";
+            }
+
+            optionsBox.innerHTML = "";
+            data.options.forEach((opt, index) => {
+                const btn = document.createElement("button");
+                btn.className = "pixel-btn";
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(index, btn);
+                optionsBox.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex, btnElement) {
+            if (answered) return;
+            answered = true;
+
+            const data = stagesData[currentStage][currentLang];
+            const allButtons = optionsBox.getElementsByClassName("pixel-btn");
+
+            if (selectedIndex === data.correct) {
+                btnElement.classList.add("correct");
+                feedbackMsg.className = "feedback-msg success";
+                feedbackMsg.innerHTML = `<strong>${currentLang === 'pt' ? 'SUCESSO!' : 'SUCCESS!'}</strong> ${data.explanation}`;
+                xp += 10;
+                scoreCounter.innerText = `XP: ${xp}`;
+            } else {
+                btnElement.classList.add("incorrect");
+                allButtons[data.correct].classList.add("correct");
+                feedbackMsg.className = "feedback-msg error";
+                feedbackMsg.innerHTML = `<strong>${currentLang === 'pt' ? 'FALHA!' : 'FAIL!'}</strong> ${data.explanation}`;
+            }
+
+            for (let b of allButtons) {
+                b.disabled = true;
+            }
+
+            nextBtn.style.display = "block";
+            if (currentStage === stagesData.length - 1) {
+                nextBtn.innerText = currentLang === 'pt' ? "VER RESULTADO FINAL" : "VIEW FINAL RESULT";
+            } else {
+                nextBtn.innerText = currentLang === 'pt' ? "PRÓXIMA CENA >>" : "NEXT STAGE >>";
+            }
+        }
+
+        function nextStage() {
+            currentStage++;
+            if (currentStage < stagesData.length) {
+                loadStage();
+            } else {
+                showGameOver();
+            }
+        }
+
+        function showGameOver() {
+            gameContainer.style.display = "none";
+            gameOverScreen.style.display = "block";
+            finalTitle.innerText = currentLang === 'pt' ? "MISSÃO CONCLUÍDA!" : "MISSION COMPLETED!";
+            finalSummaryText.innerText = currentLang === 'pt' 
+                ? `Parabéns! Você concluiu os 15 cenários em Pixel Art com ${xp} XP. Sua simulação provou domínio total dos conceitos de levantamento de necessidades, atração magnética e aplicação prática no projeto de pronto-socorro!`
+                : `Congratulations! You completed all 15 Pixel Art stages with ${xp} XP. Your simulation proved total mastery of needs assessment, magnetic attraction, and practical emergency room project application!`;
+        }
+
+        function restartGame() {
+            currentStage = 0;
+            xp = 0;
+            gameContainer.style.display = "block";
+            gameOverScreen.style.display = "none";
+            loadStage();
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'pt' ? 'en' : 'pt';
+            langToggleBtn.innerText = currentLang === 'pt' ? '🌐 EN' : '🌐 PT';
+            
+            if (currentLang === 'en') {
+                mainTitle.innerText = "PIXEL RPG: CONSULTING & ATTRACTION";
+                mainSubtitle.innerText = "Challenges based on Articles review";
+            } else {
+                mainTitle.innerText = "PIXEL RPG: CONSULTORIA & ATRAÇÃO";
+                mainSubtitle.innerText = "Desafios baseados na resenha dos Artigos";
+            }
+            loadStage();
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            themeToggleBtn.innerText = currentTheme === 'dark' ? '☀️ Claro' : '🌙 Escuro';
+        }
+
+        window.onload = loadStage;
+    </script>
+</body>
+</html>
